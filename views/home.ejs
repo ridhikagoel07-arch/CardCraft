@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardCraft Pro — Digital Business Cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --accent:  #f59e0b;
+      --bg:      #0a0a10;
+      --surface: #111118;
+      --border:  rgba(255,255,255,0.07);
+      --text:    #eeeef8;
+      --muted:   rgba(238,238,248,0.5);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* ── Noise overlay ─────────────────── */
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* ── NAVBAR ────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(10,10,16,0.8);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; }
+    .nav-brand-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link { padding: 8px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 500; color: var(--muted); transition: color 0.2s; }
+    .nav-link:hover { color: var(--text); }
+    .nav-cta { padding: 9px 20px; background: var(--primary); border-radius: 10px; font-size: 0.88rem; font-weight: 700; color: #fff; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 16px rgba(99,102,241,0.35); }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(99,102,241,0.45); }
+    a { text-decoration: none; }
+
+    /* ── HERO ──────────────────────────── */
+    .hero-section {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px; overflow: hidden;
+    }
+    .hero-mesh {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 50% at 30% 0%, rgba(99,102,241,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 75% 100%, rgba(245,158,11,0.16) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.04;
+      background-image: linear-gradient(var(--text) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--text) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 40px;
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);
+      font-size: 0.8rem; font-weight: 600; color: var(--primary);
+      margin-bottom: 28px; animation: fadeDown 0.6s ease both;
+    }
+    @keyframes fadeDown { from { opacity:0; transform: translateY(-12px); } to { opacity:1; } }
+    .hero-badge i { font-size: 0.75rem; }
+
+    h1.hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800; line-height: 1.08;
+      letter-spacing: -2px; color: var(--text);
+      max-width: 800px; margin: 0 auto 24px;
+      animation: fadeUp 0.7s ease 0.1s both;
+    }
+    .hero-title .gradient-word {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 1.1rem; color: var(--muted); max-width: 560px;
+      line-height: 1.7; margin: 0 auto 40px;
+      animation: fadeUp 0.7s ease 0.2s both;
+    }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; } }
+
+    .hero-actions {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+    .btn-hero-primary {
+      padding: 15px 32px; border-radius: 14px; font-weight: 700; font-size: 1rem;
+      background: var(--primary); color: #fff;
+      box-shadow: 0 8px 28px rgba(99,102,241,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(99,102,241,0.5); }
+    .btn-hero-secondary {
+      padding: 15px 32px; border-radius: 14px; font-weight: 600; font-size: 1rem;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .btn-hero-secondary:hover { border-color: var(--primary); background: rgba(99,102,241,0.08); }
+
+    /* ── CARD PREVIEW MOCK ──────────────── */
+    .hero-preview {
+      position: relative; margin-top: 80px; animation: fadeUp 0.8s ease 0.4s both;
+    }
+    .phone-frame {
+      width: 300px; margin: 0 auto; background: #1a1a26;
+      border-radius: 44px; border: 2px solid rgba(255,255,255,0.1);
+      padding: 14px; box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+    .phone-inner { border-radius: 32px; overflow: hidden; }
+    .mock-card-hero {
+      background: linear-gradient(160deg, #2d1a5c, #0e0e1a);
+      padding: 32px 20px 24px;
+      text-align: center;
+    }
+    .mock-logo { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg,#6366f1,#f59e0b); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; color:#fff; border: 2px solid rgba(99,102,241,0.5); box-shadow: 0 0 0 5px rgba(99,102,241,0.15); }
+    .mock-name { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:#eeeef8; }
+    .mock-tag  { font-size:0.72rem; color:rgba(238,238,248,0.5); margin-top:4px; font-style:italic; }
+    .mock-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+    .mock-btn  { padding:10px; border-radius:10px; font-size:0.72rem; font-weight:700; text-align:center; color:#fff; }
+    .mock-btn-c { background:#6366f1; }
+    .mock-btn-w { background:#25d366; }
+    .mock-info  { background:#111118; padding:12px 14px; display:flex; align-items:center; gap:10px; border-top:1px solid rgba(255,255,255,0.05); }
+    .mock-icon  { width:28px; height:28px; border-radius:8px; background:rgba(99,102,241,0.15); display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:#6366f1; flex-shrink:0; }
+    .mock-label { font-size:0.6rem; color:rgba(238,238,248,0.4); }
+    .mock-val   { font-size:0.78rem; font-weight:500; color:#eeeef8; }
+    .mock-fab   { background:#0d0d14; display:flex; border-top:1px solid rgba(255,255,255,0.06); }
+    .mock-fab-i { flex:1; padding:10px 0; text-align:center; font-size:0.55rem; color:rgba(238,238,248,0.4); }
+    .mock-fab-i i { display:block; font-size:0.9rem; margin-bottom:2px; }
+
+    /* ── FEATURES ───────────────────────── */
+    .section { padding: 100px 24px; position: relative; z-index: 1; }
+    .section-label { text-align:center; font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; color:var(--primary); font-weight:700; margin-bottom:14px; }
+    .section-title { text-align:center; font-family:'Syne',sans-serif; font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; letter-spacing:-1px; margin-bottom:16px; }
+    .section-sub { text-align:center; color:var(--muted); max-width:520px; margin:0 auto 60px; line-height:1.7; }
+
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; max-width:1100px; margin:0 auto; }
+    .feature-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:28px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .feature-card:hover { transform:translateY(-4px); border-color:rgba(99,102,241,0.3); }
+    .feature-icon { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,var(--primary),var(--accent)); display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:#fff; margin-bottom:18px; box-shadow:0 8px 20px rgba(99,102,241,0.3); }
+    .feature-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:8px; }
+    .feature-desc  { color:var(--muted); font-size:0.87rem; line-height:1.6; }
+
+    /* ── HOW IT WORKS ───────────────────── */
+    .steps-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:40px; max-width:900px; margin:0 auto; position:relative; }
+    .steps-row::before { content:''; position:absolute; top:28px; left:15%; right:15%; height:2px; background:linear-gradient(90deg,var(--primary),var(--accent)); opacity:0.3; }
+    .step { text-align:center; }
+    .step-num { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--accent)); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; color:#fff; margin:0 auto 16px; box-shadow:0 8px 24px rgba(99,102,241,0.4); }
+    .step-title { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:8px; }
+    .step-desc  { color:var(--muted); font-size:0.85rem; line-height:1.5; }
+
+    /* ── SAMPLE CARDS ───────────────────── */
+    .cards-showcase { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; max-width:900px; margin:0 auto; }
+    .showcase-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden;
+      transition:transform 0.25s, box-shadow 0.25s;
+    }
+    .showcase-card:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,0.4); }
+    .showcase-hero { height:100px; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:rgba(255,255,255,0.9); }
+    .showcase-body { padding:20px; }
+    .showcase-name { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:4px; }
+    .showcase-tag  { color:var(--muted); font-size:0.78rem; margin-bottom:14px; }
+    .showcase-link { display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600; color:var(--primary); border:1px solid rgba(99,102,241,0.3); padding:7px 14px; border-radius:8px; transition:background 0.2s; }
+    .showcase-link:hover { background:rgba(99,102,241,0.1); }
+
+    /* ── CTA SECTION ────────────────────── */
+    .cta-section {
+      margin:0 24px 80px; border-radius:28px;
+      background:linear-gradient(135deg, rgba(99,102,241,0.2), rgba(245,158,11,0.1));
+      border:1px solid rgba(99,102,241,0.2); padding:80px 40px; text-align:center;
+    }
+    .cta-section h2 { font-family:'Syne',sans-serif; font-size:clamp(1.8rem,4vw,2.6rem); font-weight:800; letter-spacing:-1px; margin-bottom:16px; }
+    .cta-section p  { color:var(--muted); max-width:480px; margin:0 auto 32px; line-height:1.6; }
+
+    /* ── FOOTER ─────────────────────────── */
+    footer { border-top:1px solid var(--border); padding:32px 48px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; color:var(--muted); font-size:0.82rem; }
+    .footer-brand { font-family:'Syne',sans-serif; font-weight:700; color:var(--text); }
+
+    @media (max-width:640px) {
+      nav { padding:14px 20px; }
+      .nav-links .nav-link { display:none; }
+      .section { padding:60px 20px; }
+      .steps-row::before { display:none; }
+      .cta-section { padding:48px 24px; margin:0 16px 60px; }
+      footer { padding:24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-brand-icon"><i class="fa-solid fa-id-card-clip" style="color:#fff;font-size:1rem"></i></div>
+    CardCraft Pro
+  </div>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#how" class="nav-link">How It Works</a>
+    <a href="#cards" class="nav-link">Sample Cards</a>
+    <a href="/admin/login" class="nav-cta"><i class="fa-solid fa-lock"></i> Admin Panel</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-mesh"></div>
+  <div class="hero-grid"></div>
+
+  <span class="hero-badge"><i class="fa-solid fa-sparkles"></i> Digital Business Cards Platform</span>
+
+  <h1 class="hero-title">
+    Your Business Card,<br>
+    <span class="gradient-word">Reimagined Digital</span>
+  </h1>
+  <p class="hero-sub">
+    Create stunning digital business cards with QR codes, WhatsApp integration, gallery, services showcase, and real-time analytics. Share with one tap.
+  </p>
+  <div class="hero-actions">
+    <a href="/admin/login" class="btn-hero-primary"><i class="fa-solid fa-plus-circle"></i> Create Your Card</a>
+    <a href="/card/orgo-life-plus" class="btn-hero-secondary" target="_blank"><i class="fa-solid fa-eye"></i> View Sample Card</a>
+  </div>
+
+  <!-- Phone Preview -->
+  <div class="hero-preview">
+    <div class="phone-frame">
+      <div class="phone-inner">
+        <div class="mock-card-hero">
+          <div class="mock-logo">O</div>
+          <div class="mock-name">Orgo Life Plus</div>
+          <div class="mock-tag">Nature Powered. Life Enhanced.</div>
+          <div class="mock-btns">
+            <div class="mock-btn mock-btn-c"><i class="fa-solid fa-phone"></i> Call Now</div>
+            <div class="mock-btn mock-btn-w"><i class="fa-brands fa-whatsapp"></i> WhatsApp</div>
+          </div>
+        </div>
+        <div class="mock-info">
+          <div class="mock-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div><div class="mock-label">Email</div><div class="mock-val">hello@orgolifeplus.com</div></div>
+        </div>
+        <div class="mock-info">
+          <div class="mock-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div><div class="mock-label">Address</div><div class="mock-val">Chandigarh, Punjab</div></div>
+        </div>
+        <div class="mock-fab">
+          <div class="mock-fab-i"><i class="fa-solid fa-phone"></i>Call</div>
+          <div class="mock-fab-i"><i class="fa-brands fa-whatsapp"></i>Chat</div>
+          <div class="mock-fab-i"><i class="fa-solid fa-user-plus"></i>Save</div>
+          <div class="mock-fab-i"><i class="fa-solid fa-share"></i>Share</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-label">Everything You Need</div>
+  <h2 class="section-title">Powerful Features Built In</h2>
+  <p class="section-sub">Every digital card comes loaded with professional tools to help you connect, convert, and grow.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-qrcode"></i></div>
+      <div class="feature-title">Auto QR Code</div>
+      <div class="feature-desc">Every card gets a unique QR code generated automatically. Print it anywhere — flyers, packaging, stickers.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-brands fa-whatsapp"></i></div>
+      <div class="feature-title">WhatsApp Integration</div>
+      <div class="feature-desc">One-tap WhatsApp chat button opens a direct conversation with your business instantly.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-user-plus"></i></div>
+      <div class="feature-title">Save Contact (VCF)</div>
+      <div class="feature-desc">Visitors can save your contact details to their phone with a single tap. Auto-generates a .vcf file.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-eye"></i></div>
+      <div class="feature-title">Live Analytics</div>
+      <div class="feature-desc">Track how many people viewed your card. See view counts in real-time on your card page.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-images"></i></div>
+      <div class="feature-title">Photo Gallery</div>
+      <div class="feature-desc">Showcase your products, store, events, or portfolio with a beautiful lightbox image gallery.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-briefcase"></i></div>
+      <div class="feature-title">Services Showcase</div>
+      <div class="feature-desc">List your products and services with icons, descriptions, and pricing in a clean grid layout.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+      <div class="feature-title">Auto Expiry</div>
+      <div class="feature-desc">Set an expiry date for any card. It automatically deactivates and shows an expiry message when due.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+      <div class="feature-title">Google Maps</div>
+      <div class="feature-desc">Embed a live Google Maps view of your business location directly on your digital card.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
+      <div class="feature-title">Custom Themes</div>
+      <div class="feature-desc">Pick any theme and accent color for each card. Fully branded to match your business identity.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="section-label">Simple Process</div>
+  <h2 class="section-title">Up and Running in Minutes</h2>
+  <p class="section-sub">No coding required. Create and manage all your business cards from one simple admin panel.</p>
+  <div class="steps-row">
+    <div class="step"><div class="step-num">1</div><div class="step-title">Login to Admin</div><div class="step-desc">Access the secure admin dashboard with your credentials.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-title">Create a Card</div><div class="step-desc">Fill in business details, upload logo, add services and social links.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-title">Share the Link</div><div class="step-desc">Share your unique URL or QR code. Your card is live instantly.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-title">Track & Manage</div><div class="step-desc">Monitor views, update details, and manage all cards from the dashboard.</div></div>
+  </div>
+</section>
+
+<!-- SAMPLE CARDS -->
+<section class="section" id="cards">
+  <div class="section-label">Live Examples</div>
+  <h2 class="section-title">Sample Business Cards</h2>
+  <p class="section-sub">These are real demo cards running on this platform. Click to view them live.</p>
+  <div class="cards-showcase">
+    <div class="showcase-card">
+      <div class="showcase-hero" style="background:linear-gradient(135deg,#2d7a1f,#f07a1a)">🌿</div>
+      <div class="showcase-body">
+        <div class="showcase-name">Orgo Life Plus</div>
+        <div class="showcase-tag">Organic Wellness Brand</div>
+        <a href="/card/orgo-life-plus" target="_blank" class="showcase-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Card</a>
+      </div>
+    </div>
+    <div class="showcase-card">
+      <div class="showcase-hero" style="background:linear-gradient(135deg,#6366f1,#f59e0b)">⚡</div>
+      <div class="showcase-body">
+        <div class="showcase-name">NexaTech Solutions</div>
+        <div class="showcase-tag">Digital Agency</div>
+        <a href="/card/nexatech-solutions" target="_blank" class="showcase-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Card</a>
+      </div>
+    </div>
+    <div class="showcase-card">
+      <div class="showcase-hero" style="background:linear-gradient(135deg,#be185d,#fbbf24)">👗</div>
+      <div class="showcase-body">
+        <div class="showcase-name">Classic Boutique</div>
+        <div class="showcase-tag">Fashion Store (Expired Demo)</div>
+        <a href="/card/classic-boutique" target="_blank" class="showcase-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Card</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to Go Digital?</h2>
+  <p>Create your first digital business card in minutes. Fully managed from the admin panel.</p>
+  <a href="/admin/login" class="btn-hero-primary" style="display:inline-flex"><i class="fa-solid fa-rocket"></i> Get Started Now</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand"><i class="fa-solid fa-id-card-clip"></i> CardCraft Pro</div>
+  <div>Built with Node.js + Express + MySQL</div>
+  <div><a href="/admin/login" style="color:var(--primary)">Admin Panel</a></div>
+</footer>
+
+</body>
+</html>

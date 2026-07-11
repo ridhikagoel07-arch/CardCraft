@@ -1,0 +1,70 @@
+<%- include('../partials/admin-header') %>
+
+<div class="section-card">
+  <div class="section-header">
+    <h2><i class="fa-solid fa-chart-line"></i> Analytics — <%= card.business_name %></h2>
+    <div style="display:flex;gap:10px">
+      <a href="/card/<%= card.slug %>" target="_blank" class="btn btn-outline"><i class="fa-solid fa-eye"></i> View Card</a>
+      <a href="/admin/cards" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;padding:24px">
+    <div class="stat-card stat-views">
+      <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
+      <div class="stat-info">
+        <span class="stat-number"><%= totalViews %></span>
+        <span class="stat-label">Total Views</span>
+      </div>
+    </div>
+    <div class="stat-card stat-active">
+      <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+      <div class="stat-info">
+        <span class="stat-number"><%= todayViews %></span>
+        <span class="stat-label">Today's Views</span>
+      </div>
+    </div>
+    <div class="stat-card stat-total">
+      <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+      <div class="stat-info">
+        <span class="stat-number"><%= weekViews %></span>
+        <span class="stat-label">This Week</span>
+      </div>
+    </div>
+    <div class="stat-card stat-inactive">
+      <div class="stat-icon"><i class="fa-solid fa-calendar"></i></div>
+      <div class="stat-info">
+        <span class="stat-number"><%= monthViews %></span>
+        <span class="stat-label">This Month</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent views table -->
+  <div style="padding:0 24px 24px">
+    <h3 style="font-size:0.9rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px">
+      <i class="fa-solid fa-clock-rotate-left"></i> Recent Views
+    </h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Date & Time</th><th>IP Address</th><th>Browser / Device</th></tr>
+        </thead>
+        <tbody>
+          <% recentViews.forEach((v, i) => { %>
+          <tr>
+            <td><%= i+1 %></td>
+            <td><%= new Date(v.viewed_at).toLocaleString('en-IN') %></td>
+            <td><code style="font-size:0.8rem;color:var(--muted)"><%= v.ip_address || '—' %></code></td>
+            <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:0.78rem"><%= (v.user_agent || '—').substring(0, 80) %></td>
+          </tr>
+          <% }) %>
+          <% if (!recentViews.length) { %><tr><td colspan="4" class="empty-row">No views recorded yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

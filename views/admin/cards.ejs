@@ -1,0 +1,203 @@
+<%- include('../partials/admin-header') %>
+
+<% if (flash.success.length > 0) { %><div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> <%= flash.success %></div><% } %>
+<% if (flash.error.length > 0)   { %><div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> <%= flash.error %></div><% } %>
+
+<div class="section-card">
+  <div class="section-header">
+    <h2><i class="fa-solid fa-address-card"></i> All Business Cards</h2>
+    <div style="display:flex;gap:10px;align-items:center">
+      <!-- View toggle -->
+      <div style="display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <button onclick="setView('table')" id="btnTable" class="view-toggle-btn active" title="Table view">
+          <i class="fa-solid fa-table-list"></i>
+        </button>
+        <button onclick="setView('grid')" id="btnGrid" class="view-toggle-btn" title="Grid view">
+          <i class="fa-solid fa-grid-2"></i>
+        </button>
+      </div>
+      <a href="/admin/cards/new" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add New Card</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form class="filter-bar" action="/admin/cards" method="GET">
+    <div class="filter-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" placeholder="Search by name, email, phone..." value="<%= search %>">
+    </div>
+    <select name="status" class="filter-select">
+      <option value="">All Status</option>
+      <option value="active"   <%= status==='active'   ? 'selected':'' %>>Active</option>
+      <option value="inactive" <%= status==='inactive' ? 'selected':'' %>>Inactive</option>
+      <option value="expired"  <%= status==='expired'  ? 'selected':'' %>>Expired</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="/admin/cards" class="btn btn-outline">Reset</a>
+  </form>
+
+  <!-- ── TABLE VIEW ──────────────────────────────────────── -->
+  <div id="tableView">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Business</th><th>Contact</th><th>Theme</th><th>Status</th><th>Expiry</th><th>Views</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cards.forEach((card, i) => { %>
+          <tr id="row-<%= card.id %>">
+            <td><%= i + 1 %></td>
+            <td>
+              <div class="card-name-cell">
+                <% if (card.logo) { %>
+                  <img src="<%= card.logo %>" class="table-logo" alt="">
+                <% } else { %>
+                  <div class="table-logo-placeholder" style="background:<%= card.theme_color %>"><%= card.business_name.charAt(0) %></div>
+                <% } %>
+                <div>
+                  <strong><%= card.business_name %></strong>
+                  <span class="card-slug">/card/<%= card.slug %></span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div><small><%= card.phone || '—' %></small></div>
+              <div><small style="color:var(--muted)"><%= card.email || '—' %></small></div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:12px;height:12px;border-radius:50%;background:<%= card.theme_color %>"></div>
+                <div style="width:12px;height:12px;border-radius:50%;background:<%= card.accent_color %>"></div>
+                <span style="font-size:0.7rem;color:var(--muted)"><%= (card.theme_preset||'custom').replace(/-/g,' ') %></span>
+              </div>
+            </td>
+            <td>
+              <label class="toggle-switch">
+                <input type="checkbox"
+                  <%= card.status === 'active' ? 'checked' : '' %>
+                  <%= card.status === 'expired' ? 'disabled' : '' %>
+                  onchange="toggleCard(<%= card.id %>, this)">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="badge badge-<%= card.status %>" id="badge-<%= card.id %>"><%= card.status %></span>
+            </td>
+            <td>
+              <% if (card.expiry_date) { %>
+                <% const exp = new Date(card.expiry_date); %>
+                <span class="<%= exp < new Date() ? 'text-danger' : 'text-muted' %>">
+                  <%= exp.toLocaleDateString('en-IN') %>
+                </span>
+              <% } else { %><span class="text-muted">No expiry</span><% } %>
+            </td>
+            <td><span class="views-badge"><i class="fa-solid fa-eye"></i> <%= card.views %></span></td>
+            <td>
+              <div class="action-btns">
+                <a href="/card/<%= card.slug %>" target="_blank" class="btn-icon btn-view" title="View Card"><i class="fa-solid fa-eye"></i></a>
+                <a href="/admin/cards/analytics/<%= card.id %>" class="btn-icon" style="background:rgba(34,197,94,0.15);color:#22c55e" title="Analytics"><i class="fa-solid fa-chart-line"></i></a>
+                <a href="/admin/cards/edit/<%= card.id %>" class="btn-icon btn-edit" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                <button onclick="confirmDelete(<%= card.id %>, this.dataset.name)" data-name="<%= card.business_name %>" class="btn-icon btn-delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+          <% if (!cards.length) { %><tr><td colspan="8" class="empty-row">No cards found. <a href="/admin/cards/new">Create one!</a></td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── GRID VIEW ───────────────────────────────────────── -->
+  <div id="gridView" style="display:none">
+    <div class="cards-grid-view">
+      <% cards.forEach(card => { %>
+      <div class="card-item">
+        <div class="card-item-hero" style="background:linear-gradient(135deg,<%= card.theme_color %>33,<%= card.accent_color %>22),<%= card.theme_color %>11">
+          <% if (card.logo) { %>
+            <img src="<%= card.logo %>" class="card-item-logo" alt="">
+          <% } else { %>
+            <div class="card-item-logo-ph" style="background:linear-gradient(135deg,<%= card.theme_color %>,<%= card.accent_color %>)">
+              <%= card.business_name.charAt(0) %>
+            </div>
+          <% } %>
+          <span class="badge badge-<%= card.status %>" style="position:absolute;top:8px;right:8px"><%= card.status %></span>
+        </div>
+        <div class="card-item-body">
+          <div class="card-item-name"><%= card.business_name %></div>
+          <div class="card-item-tag"><%= card.tagline || card.email || '—' %></div>
+          <div style="display:flex;gap:6px">
+            <div style="width:10px;height:10px;border-radius:50%;background:<%= card.theme_color %>"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:<%= card.accent_color %>"></div>
+            <span style="font-size:0.68rem;color:var(--muted)"><%= (card.theme_preset||'').replace(/-/g,' ') %></span>
+          </div>
+        </div>
+        <div class="card-item-footer">
+          <span class="views-badge"><i class="fa-solid fa-eye"></i> <%= card.views %></span>
+          <div class="action-btns">
+            <a href="/card/<%= card.slug %>" target="_blank" class="btn-icon btn-view"><i class="fa-solid fa-eye"></i></a>
+            <a href="/admin/cards/edit/<%= card.id %>" class="btn-icon btn-edit"><i class="fa-solid fa-pen-to-square"></i></a>
+            <button onclick="confirmDelete(<%= card.id %>, this.dataset.name)" data-name="<%= card.business_name %>" class="btn-icon btn-delete"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+      <% if (!cards.length) { %><div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No cards found. <a href="/admin/cards/new">Create one!</a></div><% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h3>Delete Business Card?</h3>
+    <p id="deleteMsg">This will permanently delete this card and all its data.</p>
+    <div class="modal-actions">
+      <button onclick="closeModal()" class="btn btn-outline">Cancel</button>
+      <form id="deleteForm" method="POST">
+        <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.view-toggle-btn { background:none; border:none; padding:8px 12px; color:var(--muted); cursor:pointer; font-size:0.85rem; transition:all .2s; }
+.view-toggle-btn.active { color:var(--primary); background:rgba(99,102,241,0.12); }
+</style>
+
+<script>
+// View toggle
+function setView(v) {
+  document.getElementById('tableView').style.display = v==='table' ? '' : 'none';
+  document.getElementById('gridView').style.display  = v==='grid'  ? '' : 'none';
+  document.getElementById('btnTable').classList.toggle('active', v==='table');
+  document.getElementById('btnGrid').classList.toggle('active',  v==='grid');
+  localStorage.setItem('cardViewPref', v);
+}
+// Restore preference
+const saved = localStorage.getItem('cardViewPref');
+if (saved) setView(saved);
+
+// Delete
+function confirmDelete(id, name) {
+  document.getElementById('deleteMsg').textContent = `Delete "${name}" and all its data? This cannot be undone.`;
+  document.getElementById('deleteForm').action = `/admin/cards/delete/${id}`;
+  document.getElementById('deleteModal').classList.add('active');
+}
+function closeModal() { document.getElementById('deleteModal').classList.remove('active'); }
+
+// Toggle status
+async function toggleCard(id, checkbox) {
+  const res  = await fetch(`/admin/cards/toggle/${id}`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    const badge = document.getElementById(`badge-${id}`);
+    badge.textContent = data.status;
+    badge.className   = `badge badge-${data.status}`;
+  } else { checkbox.checked = !checkbox.checked; }
+}
+</script>
+
+<%- include('../partials/admin-footer') %>

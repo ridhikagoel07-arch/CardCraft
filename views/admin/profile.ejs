@@ -1,0 +1,42 @@
+<%- include('../partials/admin-header') %>
+
+<% if (flash.success.length > 0) { %><div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> <%= flash.success %></div><% } %>
+<% if (flash.error.length > 0)   { %><div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> <%= flash.error %></div><% } %>
+
+<div style="max-width:520px">
+  <div class="section-card">
+    <div class="section-header"><h2><i class="fa-solid fa-user-shield"></i> Admin Profile</h2></div>
+    <div style="padding:24px">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;padding:20px;background:var(--surface2);border-radius:14px;border:1px solid var(--border)">
+        <div class="admin-avatar" style="width:56px;height:56px;border-radius:16px;font-size:1.4rem"><%= admin.name.charAt(0) %></div>
+        <div>
+          <div style="font-weight:700;font-size:1.05rem"><%= admin.name %></div>
+          <div style="color:var(--muted);font-size:0.85rem"><%= admin.email %></div>
+          <span class="badge badge-active" style="margin-top:6px"><%= admin.role %></span>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);font-weight:700;margin-bottom:16px">Change Password</h3>
+      <form action="/admin/profile/password" method="POST" style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" name="current_password" required>
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" name="new_password" required minlength="8">
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" name="confirm_password" required minlength="8">
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <a href="/admin/dashboard" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-key"></i> Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

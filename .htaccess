@@ -1,0 +1,59 @@
+# ============================================================
+# CardCraft Pro — cPanel .htaccess
+# Works with: LiteSpeed (OpenLiteSpeed), Apache + Passenger
+# ============================================================
+
+# ── Node.js via Passenger (cPanel Node.js Selector) ─────────
+PassengerNodejs /usr/bin/node
+PassengerStartupFile server.js
+PassengerAppEnv production
+
+# ── Block direct access to sensitive files ───────────────────
+<FilesMatch "^(\.env|\.env\.example|package\.json|package-lock\.json|README\.md)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+<FilesMatch "\.(sql|log|sh|bat)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+# Block access to hidden directories
+RedirectMatch 403 /\.(git|svn|env)/
+
+# ── Security headers ─────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ── Static file caching ──────────────────────────────────────
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg        "access plus 30 days"
+  ExpiresByType image/png         "access plus 30 days"
+  ExpiresByType image/webp        "access plus 30 days"
+  ExpiresByType image/gif         "access plus 30 days"
+  ExpiresByType image/svg+xml     "access plus 30 days"
+  ExpiresByType text/css          "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
+
+# ── Gzip compression ─────────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# ── Redirect www to non-www (edit domain) ───────────────────
+# RewriteEngine On
+# RewriteCond %{HTTP_HOST} ^www\.cards\.orgolifeplus\.in [NC]
+# RewriteRule ^ https://cards.orgolifeplus.in%{REQUEST_URI} [R=301,L]
+
+# ── Force HTTPS ──────────────────────────────────────────────
+# Uncomment after SSL is set up:
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

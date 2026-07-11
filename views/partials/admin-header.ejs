@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — CardCraft Pro Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+<div class="admin-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-id-card-clip"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">CardCraft</span>
+        <span class="brand-sub">Pro Admin</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="nav-item <%= title === 'Dashboard' ? 'active' : '' %>">
+        <i class="fa-solid fa-gauge-high"></i> <span>Dashboard</span>
+      </a>
+      <a href="/admin/cards" class="nav-item <%= title === 'Manage Cards' ? 'active' : '' %>">
+        <i class="fa-solid fa-address-card"></i> <span>Business Cards</span>
+      </a>
+      <a href="/admin/cards/new" class="nav-item <%= title === 'Add New Card' ? 'active' : '' %>">
+        <i class="fa-solid fa-plus-circle"></i> <span>Add New Card</span>
+      </a>
+      <a href="/admin/profile" class="nav-item <%= title === 'My Profile' ? 'active' : '' %>">
+        <i class="fa-solid fa-user-shield"></i> <span>My Profile</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user">
+        <div class="admin-avatar"><%= admin.name.charAt(0).toUpperCase() %></div>
+        <div class="admin-info">
+          <span class="admin-name"><%= admin.name %></span>
+          <span class="admin-role"><%= admin.role %></span>
+        </div>
+      </div>
+      <a href="/admin/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i></a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-title"><%= title %></div>
+      <div class="topbar-right">
+        <a href="/card/orgo-life-plus" target="_blank" class="btn-sm btn-outline"><i class="fa-solid fa-eye"></i> View Cards</a>
+      </div>
+    </header>
+    <div class="admin-content">

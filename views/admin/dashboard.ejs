@@ -1,0 +1,151 @@
+<%- include('../partials/admin-header') %>
+
+<% if (flash.success.length > 0) { %><div class="alert alert-success" style="animation:fadeUp .3s ease"><i class="fa-solid fa-circle-check"></i> <%= flash.success %></div><% } %>
+<% if (flash.error.length > 0)   { %><div class="alert alert-error"  style="animation:fadeUp .3s ease"><i class="fa-solid fa-circle-exclamation"></i> <%= flash.error %></div><% } %>
+
+<!-- ── Stats ─────────────────────────────────────────────── -->
+<div class="stats-grid">
+  <div class="stat-card stat-total">
+    <div class="stat-icon"><i class="fa-solid fa-address-card"></i></div>
+    <div class="stat-info"><span class="stat-number"><%= stats.total %></span><span class="stat-label">Total Cards</span></div>
+  </div>
+  <div class="stat-card stat-active">
+    <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <div class="stat-info"><span class="stat-number"><%= stats.active %></span><span class="stat-label">Active Cards</span></div>
+  </div>
+  <div class="stat-card stat-inactive">
+    <div class="stat-icon"><i class="fa-solid fa-circle-pause"></i></div>
+    <div class="stat-info"><span class="stat-number"><%= stats.inactive %></span><span class="stat-label">Inactive</span></div>
+  </div>
+  <div class="stat-card stat-expired">
+    <div class="stat-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+    <div class="stat-info"><span class="stat-number"><%= stats.expired %></span><span class="stat-label">Expired</span></div>
+  </div>
+  <div class="stat-card stat-views">
+    <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
+    <div class="stat-info"><span class="stat-number"><%= Number(stats.views).toLocaleString() %></span><span class="stat-label">Total Views</span></div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ──────────────────────────────────────── -->
+<div class="quick-actions">
+  <a href="/admin/cards/new" class="quick-action-btn">
+    <i class="fa-solid fa-plus-circle"></i>
+    <span>New Card</span>
+  </a>
+  <a href="/admin/cards" class="quick-action-btn">
+    <i class="fa-solid fa-address-card"></i>
+    <span>All Cards</span>
+  </a>
+  <a href="/admin/profile" class="quick-action-btn">
+    <i class="fa-solid fa-user-shield"></i>
+    <span>Profile</span>
+  </a>
+  <a href="/" target="_blank" class="quick-action-btn">
+    <i class="fa-solid fa-globe"></i>
+    <span>View Site</span>
+  </a>
+</div>
+
+<!-- ── Recent Cards ───────────────────────────────────────── -->
+<div class="section-card">
+  <div class="section-header">
+    <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Business Cards</h2>
+    <a href="/admin/cards/new" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add New</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Theme</th>
+          <th>Status</th>
+          <th>Expiry</th>
+          <th>Views</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recent.forEach(card => { %>
+        <tr>
+          <td>
+            <div class="card-name-cell">
+              <% if (card.logo) { %>
+                <img src="<%= card.logo %>" class="table-logo" alt="">
+              <% } else { %>
+                <div class="table-logo-placeholder" style="background:<%= card.theme_color %>">
+                  <%= card.business_name.charAt(0) %>
+                </div>
+              <% } %>
+              <div>
+                <strong><%= card.business_name %></strong>
+                <span class="card-slug">/card/<%= card.slug %></span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:14px;height:14px;border-radius:50%;background:<%= card.theme_color %>;flex-shrink:0"></div>
+              <div style="width:14px;height:14px;border-radius:50%;background:<%= card.accent_color %>;flex-shrink:0"></div>
+              <span style="font-size:0.75rem;color:var(--muted)"><%= card.theme_preset || 'custom' %></span>
+            </div>
+          </td>
+          <td><span class="badge badge-<%= card.status %>"><%= card.status %></span></td>
+          <td>
+            <% if (card.expiry_date) { %>
+              <% const exp = new Date(card.expiry_date); const isPast = exp < new Date(); %>
+              <span class="<%= isPast ? 'text-danger' : 'text-muted' %>">
+                <%= exp.toLocaleDateString('en-IN') %>
+              </span>
+            <% } else { %><span class="text-muted">—</span><% } %>
+          </td>
+          <td><span class="views-badge"><i class="fa-solid fa-eye"></i> <%= card.views %></span></td>
+          <td>
+            <div class="action-btns">
+              <a href="/card/<%= card.slug %>" target="_blank" class="btn-icon btn-view" title="View"><i class="fa-solid fa-eye"></i></a>
+              <a href="/admin/cards/edit/<%= card.id %>"  class="btn-icon btn-edit" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+              <a href="/admin/cards/analytics/<%= card.id %>" class="btn-icon" style="background:rgba(34,197,94,0.15);color:#22c55e" title="Analytics"><i class="fa-solid fa-chart-line"></i></a>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!recent.length) { %>
+        <tr><td colspan="6" class="empty-row">No cards yet. <a href="/admin/cards/new">Create your first card!</a></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <div class="section-footer">
+    <a href="/admin/cards" class="btn btn-outline">View All Cards <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<!-- ── Theme Guide ────────────────────────────────────────── -->
+<div class="section-card">
+  <div class="section-header"><h2><i class="fa-solid fa-palette"></i> Available Themes</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:20px">
+    <% const themeList = [
+      {id:'midnight-indigo',name:'Midnight Indigo',emoji:'🔮',c:'#6366f1',a:'#f59e0b',g:'linear-gradient(135deg,#2d1a5c,#0e0e1a)'},
+      {id:'forest-green',   name:'Forest Green',   emoji:'🌿',c:'#16a34a',a:'#f59e0b',g:'linear-gradient(135deg,#0a2e10,#060f08)'},
+      {id:'ocean-blue',     name:'Ocean Blue',     emoji:'🌊',c:'#0ea5e9',a:'#06b6d4',g:'linear-gradient(135deg,#0a2040,#040f0e)'},
+      {id:'rose-gold',      name:'Rose Gold',      emoji:'🌸',c:'#f43f5e',a:'#fb923c',g:'linear-gradient(135deg,#3a0a1e,#130810)'},
+      {id:'royal-purple',   name:'Royal Purple',   emoji:'👑',c:'#9333ea',a:'#ec4899',g:'linear-gradient(135deg,#280b42,#0d0814)'},
+      {id:'sunset-orange',  name:'Sunset Orange',  emoji:'🌅',c:'#ea580c',a:'#fbbf24',g:'linear-gradient(135deg,#3a1202,#120804)'},
+      {id:'emerald-teal',   name:'Emerald Teal',   emoji:'💎',c:'#0d9488',a:'#6366f1',g:'linear-gradient(135deg,#062420,#040f0e)'},
+      {id:'crimson-red',    name:'Crimson Red',    emoji:'🔴',c:'#dc2626',a:'#f59e0b',g:'linear-gradient(135deg,#300404,#100404)'},
+      {id:'midnight-dark',  name:'Midnight Dark',  emoji:'🌑',c:'#475569',a:'#94a3b8',g:'linear-gradient(135deg,#161624,#040406)'},
+      {id:'golden-luxury',  name:'Golden Luxury',  emoji:'✨',c:'#d97706',a:'#f59e0b',g:'linear-gradient(135deg,#2e1e02,#0e0b02)'},
+    ] %>
+    <% themeList.forEach(t => { %>
+    <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border)">
+      <div style="height:50px;background:<%= t.g %>;display:flex;align-items:center;justify-content:center;gap:6px">
+        <div style="width:14px;height:14px;border-radius:50%;background:<%= t.c %>;border:2px solid rgba(255,255,255,0.3)"></div>
+        <div style="width:14px;height:14px;border-radius:50%;background:<%= t.a %>;border:2px solid rgba(255,255,255,0.3)"></div>
+      </div>
+      <div style="padding:8px 10px;background:var(--surface2);font-size:0.7rem;font-weight:600;color:var(--muted);text-align:center"><%= t.emoji %> <%= t.name %></div>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>
